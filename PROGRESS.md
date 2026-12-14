@@ -34,6 +34,6 @@ Goal: show skills Project 1 doesn't: Reanimated, Gesture Handler, camera/gallery
 ## Phase 4 — Docs & ship
 - [x] README, HOW_IT_WORKS.md (interview prep)
 - [x] Demo bot (`npm run bot`) so one phone can test every real-time feature; verified end to end
-- [ ] Test on phone with user
+- [x] Test on phone with user (keyboard + photo upload fixed for SDK 58 edge-to-edge / expo/fetch)
 - [ ] Commit + push to GitHub (new repo)
 - [ ] (Optional, later) push notifications via dev build
