@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -18,8 +19,24 @@ interface Props {
 
 const TYPING_IDLE_MS = 2500;
 
+/** Bottom padding: clear the phone's navigation bar, but not when the keyboard is already covering it. */
+function useBottomInset() {
+  const { bottom } = useSafeAreaInsets();
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return keyboardOpen ? 0 : bottom;
+}
+
 export function Composer({ conversationId, replyTo, replyAuthor, onCancelReply, onSendText, onSendImage }: Props) {
   const t = useTheme();
+  const bottomInset = useBottomInset();
   const [text, setText] = useState('');
   const typingRef = useRef(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -83,7 +100,7 @@ export function Composer({ conversationId, replyTo, replyAuthor, onCancelReply, 
   const canSend = text.trim().length > 0;
 
   return (
-    <View style={[styles.wrap, { backgroundColor: t.card, borderTopColor: t.border }]}>
+    <View style={[styles.wrap, { backgroundColor: t.card, borderTopColor: t.border, paddingBottom: 8 + bottomInset }]}>
       {replyTo && (
         <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={[styles.reply, { borderLeftColor: t.primary, backgroundColor: t.bg }]}>
           <View style={{ flex: 1 }}>

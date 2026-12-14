@@ -1,4 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
+import { File, UploadType } from 'expo-file-system';
 import { request, ApiError } from '../lib/api';
 import { API_URL } from '../lib/config';
 import type { ServerMessage } from '../types';
@@ -63,19 +64,28 @@ async function update(clientId: string, patch: Partial<OutboxItem>) {
 }
 
 async function uploadImage(token: string, image: NonNullable<OutboxItem['localImage']>): Promise<string> {
-  const form = new FormData();
-  const ext = image.mimeType.split('/')[1] ?? 'jpg';
-  // React Native's FormData accepts { uri, name, type } for files.
-  form.append('image', { uri: image.uri, name: `photo.${ext}`, type: image.mimeType } as unknown as Blob);
-  let res: Response;
+  // SDK 58's fetch no longer accepts React Native's old { uri, name, type } FormData file shape,
+  // so the photo is uploaded natively with expo-file-system (multipart, field "image").
+  let res: { status: number; body: string };
   try {
-    res = await fetch(`${API_URL}/api/uploads`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
+    res = await new File(image.uri).upload(`${API_URL}/api/uploads`, {
+      uploadType: UploadType.MULTIPART,
+      fieldName: 'image',
+      mimeType: image.mimeType,
+      headers: { Authorization: `Bearer ${token}` },
+    });
   } catch {
     throw new ApiError(0, 'Upload failed: no connection');
   }
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.message ?? 'Upload failed');
-  return data.url as string;
+  let data: { url?: string; message?: string } | null = null;
+  try {
+    data = JSON.parse(res.body);
+  } catch {
+    // non-JSON body (e.g. a proxy error page)
+  }
+  // The promise resolves for error responses too, so check the status ourselves.
+  if (res.status < 200 || res.status >= 300 || !data?.url) throw new ApiError(res.status, data?.message ?? 'Upload failed');
+  return data.url;
 }
 
 export type SendOutcome =

@@ -17,8 +17,11 @@ jest.mock('../lib/api', () => {
 jest.mock('../lib/config', () => ({ API_URL: 'http://test' }));
 
 const mockRequest = request as jest.MockedFunction<typeof request>;
-const fetchMock = jest.fn();
-globalThis.fetch = fetchMock as unknown as typeof fetch;
+const mockUpload = jest.fn();
+jest.mock('expo-file-system', () => ({
+  UploadType: { MULTIPART: 1 },
+  File: jest.fn().mockImplementation(() => ({ upload: mockUpload })),
+}));
 
 const textItem = (clientId = 'c1'): outbox.OutboxItem => ({
   clientId, conversationId: 'conv', type: 'text', text: 'hi', createdAt: '2026-12-14T10:00:00.000Z',
@@ -76,19 +79,31 @@ it('expired login (401) is passed up so the app can log out', async () => {
 
 it('photos: uploads once, and a retry reuses the uploaded URL', async () => {
   await outbox.enqueue(imageItem());
-  fetchMock.mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ url: '/uploads/x.jpg' }) });
+  mockUpload.mockResolvedValueOnce({ status: 201, body: JSON.stringify({ url: '/uploads/x.jpg' }), headers: {} });
   mockRequest.mockRejectedValueOnce(new ApiError(0, 'dropped after upload'));
 
   expect(await outbox.deliver('tok', imageItem())).toEqual({ kind: 'retry-later' });
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(mockUpload).toHaveBeenCalledTimes(1);
 
   // Second attempt: read the saved item (which now has uploadedUrl), and don't upload again.
   const [saved] = await outbox.getOutbox();
   expect(saved.uploadedUrl).toBe('/uploads/x.jpg');
   mockRequest.mockResolvedValueOnce({ id: 'srv-img' });
   expect((await outbox.deliver('tok', saved)).kind).toBe('sent');
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(mockUpload.mock.calls[0][0]).toBe('http://test/api/uploads');
+  expect(mockUpload.mock.calls[0][1]).toMatchObject({ fieldName: 'image', mimeType: 'image/jpeg', headers: { Authorization: 'Bearer tok' } });
+  expect(mockUpload).toHaveBeenCalledTimes(1);
   expect(mockRequest).toHaveBeenLastCalledWith('/conversations/conv/messages', expect.objectContaining({
     body: expect.objectContaining({ image: { url: '/uploads/x.jpg', width: 800, height: 600 } }),
   }));
+});
+
+it('a rejected upload (e.g. wrong file type) is not retried forever', async () => {
+  mockUpload.mockResolvedValueOnce({ status: 400, body: JSON.stringify({ message: 'Only images allowed' }), headers: {} });
+  expect(await outbox.deliver('tok', imageItem())).toEqual({ kind: 'rejected', reason: 'Only images allowed' });
+});
+
+it('upload with no connection: retry later', async () => {
+  mockUpload.mockRejectedValueOnce(new Error('network'));
+  expect(await outbox.deliver('tok', imageItem())).toEqual({ kind: 'retry-later' });
 });
