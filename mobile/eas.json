@@ -10,7 +10,7 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://your-deployed-api.example.com" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://chatwave-api-zm9h.onrender.com" }
     },
     "production": {}
   }
