@@ -6,6 +6,7 @@ It focuses on the things that make a chat app feel native: smooth **Reanimated**
 ## Live demo
 
 - **API:** https://chatwave-api-zm9h.onrender.com/api/health
+- **Demo Bot** runs inside the live server: install the app, sign up, tap ✏️ New chat and search **bot**
 - **Android app (APK):** coming soon
 
 > Hosted on free tiers (Render, MongoDB Atlas). The API sleeps when idle, so the **first request can take about 30–50 seconds**. Uploaded photos are stored on the server's disk, which the free tier resets on restart (production would use S3 or Cloudinary).
@@ -39,12 +40,9 @@ You need Node.js 18+, MongoDB, and the **Expo Go** app on your phone (same Wi-Fi
 cd backend
 npm install
 cp .env.example .env
-npm run dev                # http://localhost:4100/api/health
+npm run dev                # http://localhost:4100/api/health (also starts the demo bot)
 
-# 2. (optional) demo bot: a second user to chat with, in another terminal
-npm run bot
-
-# 3. App
+# 2. App
 cd ../mobile
 npm install
 npx expo start             # scan the QR code with Expo Go
@@ -69,7 +67,7 @@ backend/src
   models/        User · Conversation (unique pair key) · Message (unique sender+clientId)
   routes/        auth · users · conversations (+ messages, read) · uploads
   socket.ts      auth, per-user rooms, typing, presence
-backend/scripts/demo-bot.ts
+backend/src/demoBot.ts      built-in demo user that reads, types and replies
 mobile/src
   app/           Expo Router screens: (auth), index (chats), chat/[id], new-chat, profile
   store/         chatSlice (normalized messages keyed by clientId) · actions (thunks)
