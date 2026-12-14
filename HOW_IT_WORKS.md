@@ -78,10 +78,25 @@ threads[conversationId] = { keys: [clientIds newest→oldest], byKey: { [clientI
 ## 8. Testing
 
 - **Backend (22):** Supertest against the real Express app with an in-memory MongoDB, plus **real Socket.io clients** connecting to a real server on a random port.
-- **Mobile (27):** reducer logic, outbox retry rules with mocked storage and network, and the full send flow through the real Redux store with only I/O mocked.
-- I broke the "don't double-count duplicates" check on purpose and confirmed a test failed.
+- **Mobile (29):** reducer logic, outbox retry rules with mocked storage and network, and the full send flow through the real Redux store with only I/O mocked.
+- **Web (25):** Vitest + React Testing Library, plus a full browser run (sign-up → chat with the bot → ✓✓ → typing → reply → photo → refresh → logout) in real Edge.
+- I broke the "don't double-count duplicates" check (mobile) and the "reuse clientId on retry" rule (web) on purpose and confirmed tests failed.
 
-## 9. What I'd add next
+## 9. The web app (Next.js)
+
+The browser client reuses the mobile app's `chatSlice` (the same reducer and the same tests' logic), so web and mobile behave identically. What's specific to Next.js:
+
+- **Proxy (Next.js 16's new name for Middleware):** `src/proxy.ts` runs before a page renders. No session → `/chats` redirects to `/login?next=/chats/…`; logged in → `/login` redirects to `/chats`. It only reads a `cw_session=1` hint cookie that holds **no token**. The real check is the API rejecting a bad JWT, after which the app logs out. (The Next.js docs call this an *optimistic check*: Proxy is not meant to be your only authorization.)
+- **Server vs client components:** the landing page is a Server Component with no data, so it's **prerendered to static HTML** (fast, SEO-friendly). The chat UI is a Client Component because it needs the socket, browser storage and state.
+- **Cache Components + Suspense:** with Cache Components on, anything that depends on the request (here, the chat id in the URL read by `useParams`) must sit inside `<Suspense>`. Next.js then prerenders the fallback as a static shell and streams the rest, so `/chats/[id]` shows as "Partial Prerender" in the build output.
+- **Layouts:** `app/chats/layout.tsx` keeps the chat list mounted while you switch chats; only the right pane changes.
+- **Bottom-anchored list:** the message list uses CSS `flex-direction: column-reverse`, the web equivalent of an inverted FlatList: it starts at the bottom, and an `IntersectionObserver` on the top row loads older pages.
+- **No open redirects:** after login, `?next=` is only followed if it's a path on this site (`/…`, not `//evil.com` or `https://…`).
+- **Theme without a flash:** a tiny inline script in `<head>` sets the `dark` class before the first paint.
+
+**Q: Why store the JWT in localStorage instead of an httpOnly cookie?** Simplicity: the same token is used for REST calls and the Socket.io handshake, against an API on a different domain. The trade-off is that a cross-site scripting (XSS) bug could read it. For production I'd move to an httpOnly, SameSite cookie set by the API (or a Next.js backend-for-frontend), plus a strict Content Security Policy.
+
+## 10. What I'd add next
 
 - **Push notifications** (Expo Notifications + a development build) for messages while the app is closed
 - Group chats (participants array is already there; the unique key would change)

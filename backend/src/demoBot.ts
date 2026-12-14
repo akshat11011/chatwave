@@ -19,10 +19,10 @@ export const BOT_EMAIL = 'bot@chatwave.dev';
 
 const REPLIES = [
   'Hey! 👋 This reply came over a WebSocket.',
-  'Nice! Try swiping one of my messages to the right to reply to it.',
-  'Turn on airplane mode, send me something, then turn it off: it will deliver itself.',
+  'Try replying to one of my messages: swipe it right on the phone, or hover it on the web.',
+  'Go offline, send me something, then reconnect: it will deliver itself.',
   'Send me a photo 📷',
-  'Did you see the typing dots? Those are Reanimated animations on the UI thread.',
+  'Did you see the typing dots? You get them while I "type".',
   'Scroll up in a long chat: older messages load page by page (cursor pagination).',
 ];
 

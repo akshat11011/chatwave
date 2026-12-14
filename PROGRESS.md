@@ -37,3 +37,10 @@ Goal: show skills Project 1 doesn't: Reanimated, Gesture Handler, camera/gallery
 - [x] Test on phone with user (keyboard + photo upload fixed for SDK 58 edge-to-edge / expo/fetch)
 - [x] Commit + push to GitHub: https://github.com/akshat11011/chatwave
 - [ ] (Optional, later) push notifications via dev build
+
+## Phase 5 — Web app (MERN), added for MERN Stack roles
+- [x] Next.js 16 web client in `web/` (App Router, Proxy, Cache Components, Tailwind 4, Redux Toolkit, Socket.io), reusing mobile chatSlice
+- [x] Tests: 25 (Vitest + RTL); typecheck, lint, production build; full browser E2E run in Edge against local API + bot
+- [ ] Deploy web to Vercel (root dir `web`, NEXT_PUBLIC_API_URL) — user
+- [ ] GitHub Actions CI for both repos
+- [ ] MERN CV in Oolka/CV/MERN
