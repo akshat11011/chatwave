@@ -7,7 +7,7 @@ It focuses on the things that make a chat app feel native: smooth **Reanimated**
 
 - **API:** https://chatwave-api-zm9h.onrender.com/api/health
 - **Demo Bot** runs inside the live server: install the app, sign up, tap ✏️ New chat and search **bot**
-- **Android app (APK):** coming soon
+- **Android app (APK):** [install page](https://expo.dev/accounts/akshat11011s-team/projects/chatwave/builds/cf1a631b-7bc4-4c13-a742-1ac92aef0f5f): open it on an Android phone, tap Install, and allow installing from your browser
 
 > Hosted on free tiers (Render, MongoDB Atlas). The API sleeps when idle, so the **first request can take about 30–50 seconds**. Uploaded photos are stored on the server's disk, which the free tier resets on restart (production would use S3 or Cloudinary).
 
