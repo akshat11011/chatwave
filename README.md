@@ -3,7 +3,12 @@
 A 1-to-1 messaging app built with **React Native (Expo)**, **Node.js**, **MongoDB** and **Socket.io**.
 It focuses on the things that make a chat app feel native: smooth **Reanimated** animations, **swipe-to-reply gestures**, **photo sharing**, **infinite scroll**, live **typing / online / read receipts**, and an **offline outbox** that sends messages when the connection returns.
 
-> Screenshots / demo GIF: add them to `docs/` and link them here.
+## Live demo
+
+- **API:** https://chatwave-api-zm9h.onrender.com/api/health
+- **Android app (APK):** coming soon
+
+> Hosted on free tiers (Render, MongoDB Atlas). The API sleeps when idle, so the **first request can take about 30–50 seconds**. Uploaded photos are stored on the server's disk, which the free tier resets on restart (production would use S3 or Cloudinary).
 
 ## Features
 
