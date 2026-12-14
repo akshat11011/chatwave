@@ -1,5 +1,7 @@
 # ChatWave: Real-time Chat App (MERN + React Native)
 
+[![CI](https://github.com/akshat11011/chatwave/actions/workflows/ci.yml/badge.svg)](https://github.com/akshat11011/chatwave/actions/workflows/ci.yml)
+
 A full-stack 1-to-1 messaging app: a **Next.js** web app and a **React Native (Expo)** mobile app, sharing one **Node.js + Express + MongoDB + Socket.io** backend.
 Both clients reuse the same tested Redux chat logic. The mobile app focuses on the things that make a chat app feel native: smooth **Reanimated** animations, **swipe-to-reply gestures**, **photo sharing**, **infinite scroll**, live **typing / online / read receipts**, and an **offline outbox** that sends messages when the connection returns.
 
