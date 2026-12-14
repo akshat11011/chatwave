@@ -42,5 +42,5 @@ Goal: show skills Project 1 doesn't: Reanimated, Gesture Handler, camera/gallery
 - [x] Next.js 16 web client in `web/` (App Router, Proxy, Cache Components, Tailwind 4, Redux Toolkit, Socket.io), reusing mobile chatSlice
 - [x] Tests: 25 (Vitest + RTL); typecheck, lint, production build; full browser E2E run in Edge against local API + bot
 - [ ] Deploy web to Vercel (root dir `web`, NEXT_PUBLIC_API_URL) — user
-- [ ] GitHub Actions CI for both repos
+- [x] GitHub Actions CI for both repos (6 jobs green: backend, web, mobile × 2)
 - [ ] MERN CV in Oolka/CV/MERN
