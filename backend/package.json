@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "bot": "tsx scripts/demo-bot.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

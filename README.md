@@ -1,0 +1,75 @@
+# ChatWave: Real-time Chat App (React Native)
+
+A 1-to-1 messaging app built with **React Native (Expo)**, **Node.js**, **MongoDB** and **Socket.io**.
+It focuses on the things that make a chat app feel native: smooth **Reanimated** animations, **swipe-to-reply gestures**, **photo sharing**, **infinite scroll**, live **typing / online / read receipts**, and an **offline outbox** that sends messages when the connection returns.
+
+> Screenshots / demo GIF: add them to `docs/` and link them here.
+
+## Features
+
+- **Real-time messaging** over WebSockets, delivered to every device the user is logged in on
+- **Typing indicator** with animated dots (Reanimated, runs on the UI thread)
+- **Online status and "last seen"**, shown only to people you chat with
+- **Read receipts**: ✓ sent, ✓✓ read (updates live for the sender)
+- **Swipe a message to reply** (Gesture Handler + Reanimated), with a quoted preview
+- **Photos** from the camera or gallery (expo-image-picker); shown instantly from the phone while it uploads
+- **Infinite scroll**: older messages load as you scroll up (cursor pagination)
+- **Offline outbox**: messages you write offline show a 🕓, persist across app restarts, and send in order when you reconnect
+- **Optimistic UI**: your message appears instantly, then gets confirmed by the server
+- **Idempotent sends**: retries never create duplicates
+- Unread badges, day separators, message grouping, dark mode
+
+## Tech stack
+
+- **Mobile:** React Native 0.88, Expo SDK 58, Expo Router, TypeScript, Redux Toolkit, Reanimated 4, Gesture Handler 3, expo-image, expo-image-picker, expo-sqlite (kv-store), expo-secure-store, NetInfo, socket.io-client
+- **Backend:** Node.js, Express 5, MongoDB + Mongoose, Socket.io, JWT, bcrypt, Zod, Multer
+- **Testing:** Vitest + Supertest + mongodb-memory-server + real Socket.io clients (backend), Jest + React Native Testing Library (mobile)
+
+## Run it locally
+
+You need Node.js 18+, MongoDB, and the **Expo Go** app on your phone (same Wi-Fi as your computer).
+
+```bash
+# 1. API
+cd backend
+npm install
+cp .env.example .env
+npm run dev                # http://localhost:4100/api/health
+
+# 2. (optional) demo bot: a second user to chat with, in another terminal
+npm run bot
+
+# 3. App
+cd ../mobile
+npm install
+npx expo start             # scan the QR code with Expo Go
+```
+
+**Try it with one phone:** sign up, tap ✏️ **New chat**, search **"bot"**, and say hi. The bot reads your message (✓✓), types, and replies. Swipe its message to reply, send it a photo, or go offline and send a message.
+
+## Tests
+
+```bash
+cd backend && npm test     # 22 tests
+cd mobile  && npm test     # 27 tests
+```
+
+- **Backend:** auth, user search, conversation creation under race conditions, cursor pagination (stable while new messages arrive), idempotent sends (including two identical requests at once), replies can't leak messages from other chats, read receipts, upload validation, and real-socket tests for delivery to multiple devices, typing (including spoofing attempts), read events and presence.
+- **Mobile:** the chat reducer (optimistic → confirmed without duplicates, unread counts, read receipts never regress), the outbox (persistence, retry rules, photos uploaded once), the send flow end to end through Redux (offline queue, order preserved, failures), list-building helpers, and components.
+
+## Project structure
+
+```
+backend/src
+  models/        User · Conversation (unique pair key) · Message (unique sender+clientId)
+  routes/        auth · users · conversations (+ messages, read) · uploads
+  socket.ts      auth, per-user rooms, typing, presence
+backend/scripts/demo-bot.ts
+mobile/src
+  app/           Expo Router screens: (auth), index (chats), chat/[id], new-chat, profile
+  store/         chatSlice (normalized messages keyed by clientId) · actions (thunks)
+  sync/          outbox (persistent send queue) · realtime (socket events)
+  components/    MessageBubble · SwipeToReply · TypingDots · Composer · Avatar
+```
+
+See **[HOW_IT_WORKS.md](HOW_IT_WORKS.md)** for the design decisions, explained for interviews.

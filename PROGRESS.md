@@ -19,20 +19,21 @@ Goal: show skills Project 1 doesn't: Reanimated, Gesture Handler, camera/gallery
 - [x] Tests (Vitest + Supertest + mongodb-memory-server + real socket clients): 22 passing
 
 ## Phase 3 — Mobile (Expo SDK 58 + Expo Router + Redux Toolkit)
-- [ ] Scaffold, deps, navigation (auth + app stacks)
-- [ ] Auth screens, SecureStore session
-- [ ] Chats list (unread badges, online dots, last message), user search / new chat
-- [ ] Chat screen: inverted FlatList, infinite scroll for older messages, day separators
-- [ ] Send text + optimistic UI + offline outbox with retry
-- [ ] Image messages (camera + gallery) with upload
-- [ ] Reanimated: bubble enter animation, typing dots
-- [ ] Gesture Handler: swipe-to-reply
-- [ ] Typing indicator, online/last seen, read receipts (✓ / ✓✓)
-- [ ] Dark mode
-- [ ] Tests (jest-expo + RNTL), typecheck, expo-doctor, Android bundle
+- [x] Scaffold, deps, navigation (auth + app stacks)
+- [x] Auth screens, SecureStore session
+- [x] Chats list (unread badges, online dots, last message), user search / new chat
+- [x] Chat screen: inverted FlatList, infinite scroll for older messages, day separators
+- [x] Send text + optimistic UI + offline outbox with retry
+- [x] Image messages (camera + gallery) with upload
+- [x] Reanimated: bubble enter animation, typing dots
+- [x] Gesture Handler: swipe-to-reply
+- [x] Typing indicator, online/last seen, read receipts (✓ / ✓✓)
+- [x] Dark mode
+- [x] Tests (jest-expo + RNTL): 27 passing; typecheck, expo-doctor 20/20, Android bundle OK
 
 ## Phase 4 — Docs & ship
-- [ ] README, HOW_IT_WORKS.md (interview prep)
+- [x] README, HOW_IT_WORKS.md (interview prep)
+- [x] Demo bot (`npm run bot`) so one phone can test every real-time feature; verified end to end
 - [ ] Test on phone with user
 - [ ] Commit + push to GitHub (new repo)
 - [ ] (Optional, later) push notifications via dev build
